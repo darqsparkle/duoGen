@@ -1,5 +1,4 @@
-import { FieldValue } from "firebase-admin/firestore";
-import { adminDb, errorResponse, HttpError, requireRole } from "@/lib/firebase/admin";
+import { addDoc, latest, requireAdmin, RestError as HttpError, restErrorResponse as errorResponse } from "@/lib/firebase/rest";
 import { isProduct, type ProductId } from "@/lib/portal/products";
 
 /**
@@ -49,14 +48,12 @@ async function forward(product: ProductId, path: string, method: "GET" | "POST",
 
 export async function GET(request: Request, ctx: Ctx) {
   try {
-    await requireRole(request, ["admin"]);
+    await requireAdmin(request);
     const { product, path } = await target(ctx);
     if (path === "audit") {
-      const snap = await adminDb().collection("productAudit").orderBy("at", "desc").limit(300).get();
       const accountId = new URL(request.url).searchParams.get("account");
       return Response.json(
-        snap.docs
-          .map((d) => ({ id: d.id, ...d.data(), at: d.get("at")?.toDate?.().toISOString() ?? null }))
+        (await latest("productAudit", "at", 300))
           .filter((e) => (e as { product?: string }).product === product && (!accountId || (e as { accountId?: string }).accountId === accountId))
           .slice(0, 100),
       );
@@ -69,7 +66,7 @@ export async function GET(request: Request, ctx: Ctx) {
 
 export async function POST(request: Request, ctx: Ctx) {
   try {
-    const { uid } = await requireRole(request, ["admin"]);
+    const { uid, name } = await requireAdmin(request);
     const { product, path } = await target(ctx);
     const body = ((await request.json().catch(() => null)) ?? {}) as {
       patch?: Record<string, unknown>; summary?: string; note?: string; accountName?: string; [k: string]: unknown;
@@ -79,10 +76,7 @@ export async function POST(request: Request, ctx: Ctx) {
     const payload = isAccountChange ? body.patch ?? {} : body;
     const res = await forward(product, path, "POST", "", payload);
     if (res.ok && (isAccountChange || path.startsWith("tickets/"))) {
-      const profile = (await adminDb().collection("users").doc(uid).get()).data();
-      await adminDb()
-        .collection("productAudit")
-        .add({
+      await addDoc("productAudit", {
           product,
           accountId: path.split("/")[1] ?? "",
           accountName: String(body.accountName ?? "").slice(0, 120),
@@ -90,10 +84,9 @@ export async function POST(request: Request, ctx: Ctx) {
           note: String(body.note ?? "").slice(0, 500),
           patch: isAccountChange ? payload : {},
           by: uid,
-          byName: profile?.name ?? "",
-          at: FieldValue.serverTimestamp(),
-        })
-        .catch((e) => console.error("[product audit]", e));
+          byName: name,
+          at: new Date(),
+        }).catch((e) => console.error("[product audit]", e));
     }
     return res;
   } catch (error) {
