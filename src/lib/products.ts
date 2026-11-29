@@ -191,15 +191,15 @@ export const products: Product[] = [
     pricing: [
       {
         name: "Billing",
-        price: "₹999",
-        period: "per month",
+        price: "₹499",
+        period: "+ GST / month",
         note: "Everything to bill your customers.",
         features: ["GST & non-GST invoices", "Parts & labour catalog with stock", "Customers & vehicles", "Branches, PDF, print & WhatsApp", "5 logins"],
       },
       {
         name: "Billing + Jobcard",
-        price: "₹1499",
-        period: "per month",
+        price: "₹799",
+        period: "+ GST / month",
         note: "Run the whole workshop.",
         features: ["Everything in Billing", "Jobcards with complaints & status board", "Stuck-vehicle alerts & insights", "Turn a jobcard into a bill", "5 logins"],
         featured: true,

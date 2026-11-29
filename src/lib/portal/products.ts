@@ -32,8 +32,8 @@ export const PRODUCT_INFO: Record<
     url: "https://vahan-os.duogen.in",
     noun: "garage",
     plans: [
-      { id: "billing", label: "Billing (₹999/month)", price: 999 },
-      { id: "billing_jobcard", label: "Billing + Jobcard (₹1499/month)", price: 1499 },
+      { id: "billing", label: "Billing (₹499 + GST/month)", price: 499 },
+      { id: "billing_jobcard", label: "Billing + Jobcard (₹799 + GST/month)", price: 799 },
     ],
     trialDays: 14,
     afterTrial: "When the trial or paid period ends unpaid, the garage freezes (read-only) and is deleted 5 days later.",
