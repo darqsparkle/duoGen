@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/our-products/[slu
   const product = productBySlug((await params).slug);
   if (!product) return {};
   return {
-    title: `${product.name}: ${product.tagline}`,
+    title: `${product.name}: ${product.seoTitle ?? product.tagline}`,
     description: product.summary,
     alternates: { canonical: `/our-products/${product.slug}` },
     openGraph: { images: [{ url: product.hero.src }] },
@@ -46,6 +46,7 @@ export default async function ProductPage({ params }: PageProps<"/our-products/[
           operatingSystem: "Web",
           url: product.url,
           description: product.summary,
+          publisher: { "@type": "Organization", name: "DuoGen Tech Solutions", url: "https://www.duogen.in" },
           ...(product.pricing && {
             offers: product.pricing.map((plan) => ({ "@type": "Offer", name: plan.name, price: plan.price.replace(/[^\d.]/g, "") || "0", priceCurrency: "INR" })),
           }),

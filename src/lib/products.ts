@@ -12,6 +12,8 @@ export type Product = {
   slug: string;
   name: string;
   tagline: string;
+  /** Page title for search engines; defaults to the tagline. */
+  seoTitle?: string;
   category: string;
   status: "Live" | "In development";
   url: string;
@@ -45,6 +47,7 @@ export const products: Product[] = [
     slug: "medqueue",
     name: "MedQueue",
     tagline: "Live OPD token status for clinics and hospitals.",
+    seoTitle: "OPD Token & Queue Management Software for Clinics and Hospitals",
     category: "Healthcare · SaaS",
     status: "Live",
     url: "https://medqueue.duogen.in",
@@ -137,6 +140,7 @@ export const products: Product[] = [
     slug: "vahan-os",
     name: "Vahan OS",
     tagline: "GST billing and jobcards for garages and service centres.",
+    seoTitle: "Garage Billing & Jobcard Software for Workshops in India",
     category: "Automotive · SaaS",
     status: "Live",
     url: "https://vahan-os.duogen.in",
