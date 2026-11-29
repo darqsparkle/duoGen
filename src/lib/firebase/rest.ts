@@ -72,8 +72,14 @@ export async function verifyIdToken(token: string) {
   const projectId = serviceAccount().project_id;
   const [h, p, s] = token.split(".");
   if (!h || !p || !s) throw new RestError(401, "Please sign in again.");
-  const header = JSON.parse(new TextDecoder().decode(fromB64url(h))) as { alg: string; kid: string };
-  const claims = JSON.parse(new TextDecoder().decode(fromB64url(p))) as { aud: string; iss: string; sub: string; exp: number; iat: number };
+  let header: { alg: string; kid: string };
+  let claims: { aud: string; iss: string; sub: string; exp: number; iat: number };
+  try {
+    header = JSON.parse(new TextDecoder().decode(fromB64url(h)));
+    claims = JSON.parse(new TextDecoder().decode(fromB64url(p)));
+  } catch {
+    throw new RestError(401, "Please sign in again.");
+  }
   const jwk = (await signingKeys()).find((k) => k.kid === header.kid);
   if (header.alg !== "RS256" || !jwk) throw new RestError(401, "Your session has expired. Please sign in again.");
   const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
