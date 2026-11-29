@@ -27,7 +27,13 @@ export type Product = {
   gallery?: { caption: string; shot: Shot }[];
   highlights: { title: string; description: string }[];
   audience: string[];
-  pricing?: { name: string; price: string; period: string; note: string; features: string[]; featured?: boolean }[];
+  pricing?: {
+    name: string; price: string; period: string; note: string; features: string[]; featured?: boolean;
+    /** Button text and link; defaults to the free-trial sign-up. */
+    cta?: string; href?: string; badge?: string;
+  }[];
+  /** Text over the closing call to action. */
+  closing?: string;
   pricingNote: string;
   faqs: { question: string; answer: string }[];
   stack: string[];
@@ -79,17 +85,49 @@ export const products: Product[] = [
       { title: "One big NEXT button", description: "Reception calls the next patient with one tap. The desk, the waiting-room TV and every patient card update on their own." },
       { title: "A WhatsApp link per patient", description: "Each token comes with a private link showing the token now being served, their place in line and when to leave home. No app to install." },
       { title: "Wait times that learn", description: "Estimates follow each doctor's real consultation pace, so patients see a time they can plan around." },
-      { title: "Built for many hospitals", description: "Every hospital gets its own private account, doctors and staff. Admins invite reception staff by email." },
+      { title: "Reports for the clinic (Pro)", description: "Today's, this week's and this month's patients at a glance: tokens, patients seen, new vs returning, no-shows, wait and consult times, by doctor and by hour. Print it or download it for Excel." },
+      { title: "Patient history (Pro)", description: "Type a phone number or name and see every visit of that patient: dates, doctor, token, wait and consult time." },
       { title: "Waiting-room TV", description: "A full-screen display shows the current number for each doctor, without patient names." },
+      { title: "Built for many hospitals", description: "Every hospital gets its own private account, doctors and staff. Admins invite reception staff by email." },
       { title: "Undo, breaks and no-shows", description: "Skip a no-show and bring them back later, pause for a break, or undo a mistaken tap." },
     ],
     audience: ["Clinics", "Multi-specialty hospitals", "Diagnostic centres", "Outpatient departments"],
-    pricingNote: "Plans depend on the number of doctors. Talk to us for a demo and pricing for your hospital.",
+    pricing: [
+      {
+        name: "Basic",
+        price: "Free",
+        period: "forever",
+        note: "Live OPD for every clinic.",
+        features: ["Live OPD tokens and the NEXT button", "WhatsApp link for every patient", "Waiting-room TV screen", "Wait times that learn", "Unlimited doctors and staff"],
+        cta: "Start free",
+        href: "https://medqueue.duogen.in/signup",
+      },
+      {
+        name: "Pro",
+        price: "₹499",
+        period: "+ GST / month",
+        note: "Everything in Basic, plus reports and patient history.",
+        features: [
+          "Today, this week and this month at a glance",
+          "Reports for any date range, by doctor, day and hour",
+          "New vs returning patients, no-shows, wait and consult times",
+          "Full visit list: download for Excel or save as PDF",
+          "Patient history by phone number or name",
+        ],
+        featured: true,
+        badge: "For clinic owners",
+        cta: "Start free, upgrade any time",
+        href: "https://medqueue.duogen.in/signup",
+      },
+    ],
+    pricingNote: "Start free with live OPD. Upgrade to Pro from the Reports page whenever you want your numbers, and every token you've issued is already there.",
+    closing: "Start free today. Upgrade to Pro when you want reports and patient history.",
     faqs: [
       { question: "Do patients need to install an app?", answer: "No. Each patient gets a link on WhatsApp that opens in any phone browser and updates live." },
+      { question: "What do I get with Pro?", answer: "Reports on today's, this week's and this month's patients (or any dates you pick), broken down by doctor, day and hour, plus each patient's full visit history. You can print reports or download them for Excel." },
+      { question: "If I upgrade later, do I lose old data?", answer: "No. MedQueue keeps every token on the free plan too, so your reports start from your very first day." },
       { question: "Can several receptionists work at once?", answer: "Yes. Every tap is saved as one transaction, so two desks never call the same patient." },
       { question: "Is patient data private?", answer: "Each hospital's data is separate. The TV shows only token numbers, and a patient's link shows only their own token." },
-      { question: "What if a patient doesn't show up?", answer: "Mark them as a no-show and bring them back later with one tap, without disturbing the queue." },
     ],
     stack: ["Next.js", "React", "TypeScript", "Supabase", "PostgreSQL", "Cloudflare Workers"],
     cta: "Visit MedQueue",

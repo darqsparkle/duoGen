@@ -47,7 +47,7 @@ export default async function ProductPage({ params }: PageProps<"/our-products/[
           url: product.url,
           description: product.summary,
           ...(product.pricing && {
-            offers: product.pricing.map((plan) => ({ "@type": "Offer", name: plan.name, price: plan.price.replace(/[^\d.]/g, ""), priceCurrency: "INR" })),
+            offers: product.pricing.map((plan) => ({ "@type": "Offer", name: plan.name, price: plan.price.replace(/[^\d.]/g, "") || "0", priceCurrency: "INR" })),
           }),
         }}
       />
@@ -206,7 +206,7 @@ export default async function ProductPage({ params }: PageProps<"/our-products/[
                     )}
                   >
                     {plan.featured && (
-                      <span className="absolute top-6 right-6 rounded-full bg-glow px-3 py-1 text-xs font-bold text-navy">Most popular</span>
+                      <span className="absolute top-6 right-6 rounded-full bg-glow px-3 py-1 text-xs font-bold text-navy">{plan.badge ?? "Most popular"}</span>
                     )}
                     <h3 className="font-display text-xl font-semibold">{plan.name}</h3>
                     <p className={cn("mt-1 text-sm", plan.featured ? "text-white/60" : "text-muted")}>{plan.note}</p>
@@ -223,7 +223,7 @@ export default async function ProductPage({ params }: PageProps<"/our-products/[
                       ))}
                     </ul>
                     <a
-                      href={`${product.url}/signup`}
+                      href={plan.href ?? `${product.url}/signup`}
                       target="_blank"
                       rel="noopener"
                       className={cn(
@@ -231,7 +231,7 @@ export default async function ProductPage({ params }: PageProps<"/our-products/[
                         plan.featured ? "bg-glow text-navy" : "bg-ink text-white",
                       )}
                     >
-                      Start 14-day free trial
+                      {plan.cta ?? "Start 14-day free trial"}
                       <ArrowUpRight aria-hidden className="size-4" />
                     </a>
                   </div>
@@ -283,7 +283,7 @@ export default async function ProductPage({ params }: PageProps<"/our-products/[
             Ready when <span className="text-glow-gradient">you are.</span>
           </>
         }
-        description={product.pricing ? "Start your 14-day free trial today. No card needed." : "See MedQueue live, or talk to us about your hospital."}
+        description={product.closing ?? (product.pricing ? "Start your 14-day free trial today. No card needed." : "See MedQueue live, or talk to us about your hospital.")}
         cta={product.cta}
         href={product.url}
         compact
