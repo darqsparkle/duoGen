@@ -70,18 +70,21 @@ export function websiteSchema() {
 
 export type NavPath = (typeof navLinks)[number]["href"] | typeof careersLink.href | typeof privacyLink.href;
 
-/** Home › page trail for a top-level page. */
-export function breadcrumbTrail(path: NavPath) {
+export type Crumb = { href: string; label: string };
+
+/** Home › page trail for a top-level page, plus an optional child page (e.g. a product). */
+export function breadcrumbTrail(path: NavPath, child?: Crumb): Crumb[] {
   const home = navLinks[0];
   const page = [...navLinks, careersLink, privacyLink].find((link) => link.href === path) ?? home;
-  return page === home ? [home] : [home, page];
+  const trail: Crumb[] = page === home ? [home] : [home, page];
+  return child ? [...trail, child] : trail;
 }
 
-export function breadcrumbSchema(path: NavPath) {
+export function breadcrumbSchema(path: NavPath, child?: Crumb) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: breadcrumbTrail(path).map((link, index) => ({
+    itemListElement: breadcrumbTrail(path, child).map((link, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: link.label,

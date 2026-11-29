@@ -23,6 +23,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      { source: "/our-projects", destination: "/our-products", permanent: true },
+      { source: "/our-projects/:path*", destination: "/our-products/:path*", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

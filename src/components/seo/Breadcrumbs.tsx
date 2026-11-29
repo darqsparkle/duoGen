@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { breadcrumbSchema, breadcrumbTrail, type NavPath } from "@/lib/seo";
+import { breadcrumbSchema, breadcrumbTrail, type Crumb, type NavPath } from "@/lib/seo";
 import { JsonLd } from "./JsonLd";
 
 /** Visible Home › page trail plus its BreadcrumbList structured data. */
-export function Breadcrumbs({ path, tone = "light" }: { path: NavPath; tone?: "light" | "dark" }) {
-  const trail = breadcrumbTrail(path);
+export function Breadcrumbs({ path, child, tone = "light" }: { path: NavPath; child?: Crumb; tone?: "light" | "dark" }) {
+  const trail = breadcrumbTrail(path, child);
   return (
     <nav aria-label="Breadcrumb" className={cn("text-sm", tone === "dark" ? "text-white/60" : "text-muted")}>
-      <JsonLd data={breadcrumbSchema(path)} />
+      <JsonLd data={breadcrumbSchema(path, child)} />
       <ol className="flex flex-wrap items-center gap-2">
         {trail.map((link, index) => {
           const current = index === trail.length - 1;
