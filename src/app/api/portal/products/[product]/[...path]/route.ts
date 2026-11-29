@@ -14,7 +14,7 @@ const TARGETS: Record<ProductId, { url: string; secret: string; paths: RegExp }>
   medqueue: {
     url: process.env.MEDQUEUE_PLATFORM_URL || "https://medqueue.duogen.in",
     secret: "MEDQUEUE_PLATFORM_SECRET",
-    paths: /^(overview|hospitals(\/[0-9a-f-]{36})?)$/i,
+    paths: /^(overview|hospitals(\/[0-9a-f-]{36})?|tickets(\/[0-9a-f-]{36})?)$/i,
   },
   "vahan-os": {
     url: process.env.VAHAN_PLATFORM_URL || "https://vahan-os.duogen.in",

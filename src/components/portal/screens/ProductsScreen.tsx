@@ -103,20 +103,18 @@ export function ProductsScreen() {
             {PRODUCT_INFO[p].name}
           </button>
         ))}
-        {product === "vahan-os" && (
-          <div className="ml-auto flex gap-2">
-            {(["accounts", "tickets", "alerts"] as const).map((t) => (
-              <button key={t} type="button" onClick={() => setTab(t)}
-                className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm", tab === t ? "bg-glow font-semibold text-navy" : "text-muted hover:text-ink")}>
-                {t === "accounts" ? <Settings2 aria-hidden className="size-4" /> : t === "tickets" ? <LifeBuoy aria-hidden className="size-4" /> : <Bell aria-hidden className="size-4" />}
-                {t === "accounts" ? "Garages" : t === "tickets" ? "Tickets" : "Notifications"}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="ml-auto flex gap-2">
+          {(product === "vahan-os" ? (["accounts", "tickets", "alerts"] as const) : (["accounts", "tickets"] as const)).map((t) => (
+            <button key={t} type="button" onClick={() => setTab(t)}
+              className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm", tab === t ? "bg-glow font-semibold text-navy" : "text-muted hover:text-ink")}>
+              {t === "accounts" ? <Settings2 aria-hidden className="size-4" /> : t === "tickets" ? <LifeBuoy aria-hidden className="size-4" /> : <Bell aria-hidden className="size-4" />}
+              {t === "accounts" ? (product === "vahan-os" ? "Garages" : "Hospitals") : t === "tickets" ? "Tickets" : "Notifications"}
+            </button>
+          ))}
+        </div>
       </div>
       {tab === "accounts" && <Accounts key={product} product={product} />}
-      {product === "vahan-os" && tab === "tickets" && <Tickets />}
+      {tab === "tickets" && <Tickets key={product} product={product} />}
       {product === "vahan-os" && tab === "alerts" && <Notifications />}
     </RoleGate>
   );
@@ -136,6 +134,7 @@ function Overview({ product, o }: { product: ProductId; o: Record<string, number
           ["Suspended", o.suspended, undefined, o.suspended ? "bad" : undefined],
           ["Monthly revenue", rupees(o.monthly_revenue), "+ GST, paid Pro × ₹499", "good"],
           ["Active today", o.active_today, `${o.tokens_today ?? 0} tokens today · ${o.tokens_30d ?? 0} in 30 days`],
+          ["Open tickets", o.open_tickets, `${o.upgrade_requests ?? 0} asking to upgrade to Pro`, o.upgrade_requests ? "bad" : undefined],
         ]
       : [
           ["Garages", o.garages, `${o.plan_billing ?? 0} Billing · ${o.plan_billing_jobcard ?? 0} Billing + Jobcard`],
@@ -553,13 +552,23 @@ function RecentChanges({ product }: { product: ProductId }) {
   );
 }
 
-// ---------------------------------------------------------------- Vahan OS tickets and notifications
+// ---------------------------------------------------------------- support tickets (both products) and Vahan OS notifications
 
-type Ticket = { id: string; number: number; kind: string; subject: string; status: string; created_at: string; updated_at: string; garage: { id: string; name: string; phone?: string; email?: string } };
-type TicketDetail = Ticket & { messages: { id: string; from_duogen: boolean; author_name: string; body: string; created_at: string }[] };
+type TicketAccount = { id: string; name: string; phone?: string; email?: string; status?: string };
+/** Vahan OS sends the garage, MedQueue the hospital. */
+type Ticket = {
+  id: string; number: number; kind: string; subject: string; status: string; created_at: string; updated_at: string;
+  garage?: TicketAccount; hospital?: TicketAccount; last_from_duogen?: boolean | null;
+};
+type TicketDetail = Ticket & { raised_by?: string | null; messages: { id: string; from_duogen: boolean; author_name: string; body: string; created_at: string }[] };
+const accountOf = (t: Ticket): TicketAccount => t.garage ?? t.hospital ?? { id: "", name: "–" };
+const TICKET_KIND: Record<string, string> = {
+  upgrade: "Upgrade to Pro", payment: "Payment", support: "Help", feature: "Feature request", other: "Other",
+  more_users: "More logins", more_branches: "More branches", plan: "Plan change",
+};
 
-function Tickets() {
-  const call = useProductApi("vahan-os");
+function Tickets({ product }: { product: ProductId }) {
+  const call = useProductApi(product);
   const { profile } = usePortal();
   const [onlyOpen, setOnlyOpen] = useState(true);
   const [list, setList] = useState<Ticket[] | null>(null);
@@ -578,7 +587,7 @@ function Tickets() {
     if (!open) return;
     setBusy(true);
     try {
-      await call(`tickets/${open.id}`, { body: reply.trim() || undefined, author: profile?.name ?? "DuoGen", status, summary: reply.trim() ? "Replied to ticket" : `Ticket marked ${status}`, accountName: open.garage.name });
+      await call(`tickets/${open.id}`, { body: reply.trim() || undefined, author: profile?.name ?? "DuoGen", status, summary: reply.trim() ? "Replied to ticket" : `Ticket marked ${status}`, accountName: accountOf(open).name });
       setReply("");
       await view(open.id);
       load();
@@ -603,8 +612,9 @@ function Tickets() {
               <button type="button" onClick={() => view(t.id)} className="flex w-full flex-wrap items-center gap-x-3 py-2.5 text-left hover:bg-lilac/60">
                 <span className="font-mono text-xs text-muted">#{t.number}</span>
                 <span className="font-medium">{t.subject}</span>
-                <span className="text-muted">{t.garage.name}</span>
-                <span className="rounded-full bg-lilac px-2 py-0.5 text-xs">{t.kind}</span>
+                <span className="text-muted">{accountOf(t).name}</span>
+                <span className={cn("rounded-full px-2 py-0.5 text-xs", t.kind === "upgrade" ? "bg-glow font-semibold text-navy" : "bg-lilac")}>{TICKET_KIND[t.kind] ?? t.kind}</span>
+                {t.status !== "resolved" && t.last_from_duogen === false && <span className="text-xs font-semibold text-[#b42318]">Awaiting reply</span>}
                 <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", t.status === "resolved" ? "bg-mint text-[#0b5e3a]" : "bg-[#fff4e5] text-[#9a4b05]")}>{t.status.replace("_", " ")}</span>
                 <span className="ml-auto text-xs text-muted">{ago(t.updated_at)}</span>
               </button>
@@ -615,7 +625,13 @@ function Tickets() {
       {open && (
         <Modal title={`#${open.number} · ${open.subject}`} onClose={() => setOpen(null)} wide>
           <div className="flex flex-col gap-3 text-sm">
-            <p className="text-muted">{open.garage.name}{open.garage.phone ? ` · ${open.garage.phone}` : ""}{open.garage.email ? ` · ${open.garage.email}` : ""} · {open.kind} · {open.status.replace("_", " ")}</p>
+            <p className="text-muted">
+              {accountOf(open).name}{accountOf(open).phone ? ` · ${accountOf(open).phone}` : ""}{accountOf(open).email ? ` · ${accountOf(open).email}` : ""}
+              {open.raised_by && open.raised_by !== accountOf(open).email ? ` · raised by ${open.raised_by}` : ""} · {TICKET_KIND[open.kind] ?? open.kind} · {open.status.replace("_", " ")}
+            </p>
+            {open.kind === "upgrade" && open.status !== "resolved" && (
+              <Notice tone="info">After the payment arrives, switch the hospital to Pro under Hospitals (Record payment), then reply here and mark the ticket resolved.</Notice>
+            )}
             <ul className="flex flex-col gap-2">
               {open.messages.map((m) => (
                 <li key={m.id} className={cn("rounded-xl px-3 py-2", m.from_duogen ? "ml-8 bg-mint" : "mr-8 bg-lilac")}>

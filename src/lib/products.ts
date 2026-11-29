@@ -120,11 +120,12 @@ export const products: Product[] = [
         href: "https://medqueue.duogen.in/signup",
       },
     ],
-    pricingNote: "Start free with live OPD. Upgrade to Pro from the Reports page whenever you want your numbers, and every token you've issued is already there.",
+    pricingNote: "Start free with live OPD. Upgrade to Pro from inside MedQueue whenever you want your numbers: it raises a ticket and our team sets you up. Every token you've issued is already there.",
     closing: "Start free today. Upgrade to Pro when you want reports and patient history.",
     faqs: [
       { question: "Do patients need to install an app?", answer: "No. Each patient gets a link on WhatsApp that opens in any phone browser and updates live." },
       { question: "What do I get with Pro?", answer: "Reports on today's, this week's and this month's patients (or any dates you pick), broken down by doctor, day and hour, plus each patient's full visit history. You can print reports or download them for Excel." },
+      { question: "How do I upgrade or pay?", answer: "Press Upgrade to Pro inside MedQueue. It raises a support ticket for our team, we reply there with the payment details, and Pro is switched on as soon as the payment arrives. Every new hospital also gets 14 days of Pro free." },
       { question: "If I upgrade later, do I lose old data?", answer: "No. MedQueue keeps every token on the free plan too, so your reports start from your very first day." },
       { question: "Can several receptionists work at once?", answer: "Yes. Every tap is saved as one transaction, so two desks never call the same patient." },
       { question: "Is patient data private?", answer: "Each hospital's data is separate. The TV shows only token numbers, and a patient's link shows only their own token." },

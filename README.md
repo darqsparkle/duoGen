@@ -80,7 +80,10 @@ subscriptions. Razorpay isn't connected yet, so payments are collected by hand a
   logins, usage and the controls: record a payment (plan, 1/3/6/12 months or a date, plus a payment
   note), extend or end the free trial, change plan, end a paid subscription, suspend/freeze with a
   reason, unsuspend, and (Vahan OS) the login limit.
-- **Vahan OS tickets and notifications**: read and reply to support tickets, set their status.
+- **Tickets** (both products): read and reply to support tickets and set their status. MedQueue's
+  *Upgrade to Pro* button raises an `upgrade` ticket instead of an email: collect the payment, record
+  it under Hospitals, then reply and resolve. The overview counts open tickets and upgrade requests.
+- **Vahan OS notifications**: trial reminders and new-ticket alerts.
 - **History**: every change is stored in Firestore `productAudit` with who made it and the payment
   note (server-only collection).
 
