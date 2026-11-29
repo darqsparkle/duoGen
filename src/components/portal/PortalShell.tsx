@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LoaderCircle,
   LogOut,
+  Boxes,
   Menu,
   UserCog,
   Users,
@@ -30,6 +31,7 @@ type NavItem = { href: string; label: string; icon: LucideIcon; roles: Role[] };
 export const PORTAL_NAV: NavItem[] = [
   { href: "/portal", label: "Overview", icon: LayoutDashboard, roles: ["admin", "manager", "employee"] },
   { href: "/portal/projects", label: "Projects", icon: FolderKanban, roles: ["admin", "manager"] },
+  { href: "/portal/products", label: "Products", icon: Boxes, roles: ["admin"] },
   { href: "/portal/finance", label: "Finance", icon: Wallet, roles: ["admin"] },
   { href: "/portal/users", label: "Users", icon: Users, roles: ["admin"] },
   { href: "/portal/enquiries", label: "Enquiries", icon: Inbox, roles: ["admin", "manager"] },

@@ -29,7 +29,8 @@ Built with the [OpenNext Cloudflare adapter](https://opennext.js.org/cloudflare)
 2. Settings → Build → **Variables and secrets** (needed at build time): every `NEXT_PUBLIC_*`
    value from `.env.example`. Next.js inlines these during the build.
 3. Settings → **Variables and Secrets** (runtime): `GEMINI_API_KEY`, `GEMINI_MODELS`,
-   `FIREBASE_SERVICE_ACCOUNT_BASE64`, `GOOGLE_SITE_VERIFICATION` (as secrets where sensitive).
+   `FIREBASE_SERVICE_ACCOUNT_BASE64`, `GOOGLE_SITE_VERIFICATION` (as secrets where sensitive), and
+   `MEDQUEUE_PLATFORM_SECRET` / `VAHAN_PLATFORM_SECRET` for the portal's Products section.
 4. Add the custom domains (`www.duogen.in`, `duogen.in`) under the Worker's Domains & Routes,
    and add them to Firebase → Authentication → Authorized domains.
 
@@ -67,3 +68,22 @@ src/lib/genie/           Genie's ready-made questions (knowledge.ts) and reply e
   keyword matching for typed messages). Every reply goes through `askGenie()` in
   `src/lib/genie/engine.ts` — to plug in a full AI service, call it from there via a Route
   Handler (e.g. `/api/genie`) so API keys stay on the server. Chats are kept in memory only.
+
+## Portal: Products (MedQueue and Vahan OS)
+
+`/portal/products` (admins only) manages DuoGen's SaaS customers: sign-ups, users, trials and
+subscriptions. Razorpay isn't connected yet, so payments are collected by hand and recorded here.
+
+- **Overview**: accounts, users, on trial, paid, free/unpaid, suspended or frozen, ending soon,
+  monthly revenue, activity today.
+- **Accounts**: search and filter every hospital or garage; **Manage** opens the owner's details,
+  logins, usage and the controls: record a payment (plan, 1/3/6/12 months or a date, plus a payment
+  note), extend or end the free trial, change plan, end a paid subscription, suspend/freeze with a
+  reason, unsuspend, and (Vahan OS) the login limit.
+- **Vahan OS tickets and notifications**: read and reply to support tickets, set their status.
+- **History**: every change is stored in Firestore `productAudit` with who made it and the payment
+  note (server-only collection).
+
+The browser talks to `/api/portal/products/<product>/…`, which checks the caller is a portal admin
+and forwards to the product's `/api/platform/*` with the matching secret. The secrets never reach
+the browser.
